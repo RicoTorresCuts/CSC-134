@@ -1,3 +1,8 @@
+// CSC 134
+// M6BONUS2_ppm_generator
+// CorreaTJ
+// 11/29/26
+
 #include <array>
 #include <fstream>
 #include <iostream>
