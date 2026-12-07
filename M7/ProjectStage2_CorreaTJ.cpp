@@ -9,34 +9,58 @@
 #include <limits>
 using namespace std;
 
-// Customer structure
+// CUSTOMER STRUCTURE
 struct Customer {
     string name;
     int customerID;
     int loyaltyPoints;
 };
 
-// Service structure
+// SERVICE STRUCTURE
 struct Service {
     string serviceName;
     double price;
     int duration;
 };
 
-// Stylist structure
+// STYLIST STRUCTURE
 struct Stylist {
     string stylistName;
     string specialty;
 };
 
-// Nested Appointment structure
+// NESTED APPOINTMENT STRUCTURE
 struct Appointment {
     Customer client;
     Service selectedService;
     Stylist assignedStylist;
 };
 
-// Function prototypes
+// DIRECTION ENUM
+enum Direction {
+    NORTH, EAST, SOUTH, WEST, NUM_DIRECTIONS
+};
+
+// ROOM ENUM
+enum Room {
+    RECEPTION_AREA,
+    BARBER_AREA,
+    COSMETOLOGY_AREA,
+    HAIR_WASHING_STATIONS,
+    HAIR_DRYER_SECTION,
+    RESTROOMS,
+    FIRE_EXIT,
+    NUM_ROOMS
+};
+
+// ROOM INFORMATION STRUCTURE
+struct RoomInfo {
+    string roomName;
+    string description;
+    int connections[NUM_DIRECTIONS];
+};
+
+// FUNCTION PROTOTYPES
 void registerCustomer(Customer &client, int customerID);
 void displayServices(Service services[], int numberOfServices);
 void selectService(Service services[], int numberOfServices,
@@ -47,15 +71,23 @@ void selectStylist(Stylist stylists[], int numberOfStylists,
 void displayAppointment(const Appointment &appointment);
 void processCheckout(Appointment &appointment);
 
+void exploreSalon();
+void displayRoom(RoomInfo rooms[], int currentRoom);
+void displayExits(RoomInfo rooms[], int currentRoom);
+void employeeDialogue();
+void readClue();
+void collectKey(bool &hasKey);
+void displayInventory(bool hasKey);
+int getDirection(string command);
+
+// MAIN FUNCTION
 int main() {
     const int MAX_APPOINTMENTS = 5;
     const int NUMBER_OF_SERVICES = 4;
     const int NUMBER_OF_STYLISTS = 4;
 
-    // Array of Appointment structures
     Appointment appointments[MAX_APPOINTMENTS];
 
-    // Available salon services
     Service services[NUMBER_OF_SERVICES] = {
         {"Haircut", 35.00, 45},
         {"Hair Coloring", 85.00, 120},
@@ -63,7 +95,6 @@ int main() {
         {"Deep Conditioning Treatment", 40.00, 30}
     };
 
-    // Available salon stylists
     Stylist stylists[NUMBER_OF_STYLISTS] = {
         {"Rico Torres", "Creative Cuts and Fashion Styling"},
         {"Jasmine Rivera", "Color Specialist"},
@@ -72,7 +103,7 @@ int main() {
     };
 
     int appointmentCount = 0;
-    char anotherCustomer;
+    char anotherCustomer = 'N';
 
     cout << fixed << setprecision(2);
 
@@ -83,20 +114,17 @@ int main() {
 
     cout << "\nWelcome to SwaVe Hair Couture Lounge!" << endl;
 
-    // Continue accepting customers until the limit is reached
-    // or the user chooses to stop.
+    // CUSTOMER APPOINTMENT SYSTEM
     do {
         cout << "\n========================================" << endl;
         cout << "       NEW CUSTOMER REGISTRATION" << endl;
         cout << "========================================" << endl;
 
-        // Register customer
         registerCustomer(
             appointments[appointmentCount].client,
             1001 + appointmentCount
         );
 
-        // Select service
         displayServices(services, NUMBER_OF_SERVICES);
 
         selectService(
@@ -105,7 +133,6 @@ int main() {
             appointments[appointmentCount].selectedService
         );
 
-        // Select stylist
         displayStylists(stylists, NUMBER_OF_STYLISTS);
 
         selectStylist(
@@ -114,17 +141,14 @@ int main() {
             appointments[appointmentCount].assignedStylist
         );
 
-        // Display appointment confirmation
         displayAppointment(appointments[appointmentCount]);
 
-        // Process checkout
         processCheckout(appointments[appointmentCount]);
 
         appointmentCount++;
 
-        // Ask whether another customer needs an appointment
         if (appointmentCount < MAX_APPOINTMENTS) {
-            cout << "\nWould you like to register another customer? (Y/N): ";
+            cout << "\nRegister another customer? (Y/N): ";
             cin >> anotherCustomer;
 
             while (anotherCustomer != 'Y' && anotherCustomer != 'y' &&
@@ -139,14 +163,12 @@ int main() {
     } while ((anotherCustomer == 'Y' || anotherCustomer == 'y') &&
              appointmentCount < MAX_APPOINTMENTS);
 
-    // Display salon appointment summary
+    // DAILY APPOINTMENT SUMMARY
     cout << "\n========================================" << endl;
     cout << "          DAILY SALON SUMMARY" << endl;
     cout << "========================================" << endl;
 
     cout << "Total Appointments: " << appointmentCount << endl;
-
-    cout << "\nCUSTOMER APPOINTMENTS" << endl;
 
     for (int i = 0; i < appointmentCount; i++) {
         cout << "\nAppointment #" << i + 1 << endl;
@@ -162,14 +184,22 @@ int main() {
              << appointments[i].client.loyaltyPoints << endl;
     }
 
-    cout << "\n========================================" << endl;
-    cout << "Thank you for choosing SwaVe!" << endl;
-    cout << "========================================" << endl;
+    // OFFER SALON EXPLORATION
+    char exploreChoice;
+
+    cout << "\nWould you like to explore the salon? (Y/N): ";
+    cin >> exploreChoice;
+
+    if (exploreChoice == 'Y' || exploreChoice == 'y') {
+        exploreSalon();
+    }
+
+    cout << "\nThank you for choosing SwaVe Hair Couture Lounge!" << endl;
 
     return 0;
 }
 
-// Register customer information
+// REGISTER CUSTOMER
 void registerCustomer(Customer &client, int customerID) {
     client.customerID = customerID;
     client.loyaltyPoints = 0;
@@ -181,7 +211,7 @@ void registerCustomer(Customer &client, int customerID) {
     cout << "Customer ID: " << client.customerID << endl;
 }
 
-// Display available salon services
+// DISPLAY SERVICES
 void displayServices(Service services[], int numberOfServices) {
     cout << "\n============= SERVICE MENU =============" << endl;
 
@@ -193,7 +223,7 @@ void displayServices(Service services[], int numberOfServices) {
     }
 }
 
-// Allow customer to select a service
+// SELECT SERVICE
 void selectService(Service services[], int numberOfServices,
                    Service &selectedService) {
     int choice;
@@ -213,7 +243,7 @@ void selectService(Service services[], int numberOfServices,
          << selectedService.serviceName << endl;
 }
 
-// Display available stylists
+// DISPLAY STYLISTS
 void displayStylists(Stylist stylists[], int numberOfStylists) {
     cout << "\n============= MEET OUR STYLISTS =============" << endl;
 
@@ -223,7 +253,7 @@ void displayStylists(Stylist stylists[], int numberOfStylists) {
     }
 }
 
-// Allow customer to select a stylist
+// SELECT STYLIST
 void selectStylist(Stylist stylists[], int numberOfStylists,
                    Stylist &assignedStylist) {
     int choice;
@@ -243,7 +273,7 @@ void selectStylist(Stylist stylists[], int numberOfStylists,
          << assignedStylist.stylistName << "!" << endl;
 }
 
-// Display appointment confirmation
+// DISPLAY APPOINTMENT
 void displayAppointment(const Appointment &appointment) {
     cout << "\n========================================" << endl;
     cout << "       APPOINTMENT CONFIRMATION" << endl;
@@ -265,10 +295,9 @@ void displayAppointment(const Appointment &appointment) {
          << appointment.assignedStylist.specialty << endl;
 }
 
-// Process checkout and print customer receipt
+// PROCESS CHECKOUT
 void processCheckout(Appointment &appointment) {
     double total = appointment.selectedService.price;
-
     int pointsEarned = static_cast<int>(total);
 
     appointment.client.loyaltyPoints += pointsEarned;
@@ -277,11 +306,8 @@ void processCheckout(Appointment &appointment) {
     cout << "          SWAVE CUSTOMER RECEIPT" << endl;
     cout << "========================================" << endl;
 
-    cout << "Customer: "
-         << appointment.client.name << endl;
-    cout << "Customer ID: "
-         << appointment.client.customerID << endl;
-
+    cout << "Customer: " << appointment.client.name << endl;
+    cout << "Customer ID: " << appointment.client.customerID << endl;
     cout << "Service: "
          << appointment.selectedService.serviceName << endl;
     cout << "Stylist: "
@@ -297,4 +323,254 @@ void processCheckout(Appointment &appointment) {
 
     cout << "\nThank you for visiting SwaVe!" << endl;
     cout << "========================================" << endl;
+}
+
+// SALON EXPLORATION
+void exploreSalon() {
+    // Set up the seven salon rooms and their connections.
+    RoomInfo rooms[NUM_ROOMS] = {
+        {
+            "Reception Area",
+            "The front desk of SwaVe Hair Couture Lounge. "
+            "Customers check in and speak with the receptionist.",
+            {BARBER_AREA, COSMETOLOGY_AREA,
+             HAIR_WASHING_STATIONS, RESTROOMS}
+        },
+        {
+            "Barber Area",
+            "A professional barbering space with grooming stations.",
+            {FIRE_EXIT, -1, RECEPTION_AREA, -1}
+        },
+        {
+            "Cosmetology Area",
+            "A creative space for coloring, styling, and hair design.",
+            {-1, -1, HAIR_DRYER_SECTION, RECEPTION_AREA}
+        },
+        {
+            "Hair Washing Stations",
+            "A relaxing area with shampoo bowls and treatment stations.",
+            {RECEPTION_AREA, HAIR_DRYER_SECTION, -1, -1}
+        },
+        {
+            "Hair Dryer Section",
+            "A row of professional salon dryers and styling chairs. "
+            "Something appears to be hidden here.",
+            {COSMETOLOGY_AREA, -1, -1, HAIR_WASHING_STATIONS}
+        },
+        {
+            "Restrooms",
+            "The salon restrooms are clean and well maintained.",
+            {-1, RECEPTION_AREA, -1, -1}
+        },
+        {
+            "Fire Exit",
+            "The emergency exit is secured by a locked door.",
+            {-1, -1, BARBER_AREA, -1}
+        }
+    };
+
+    int currentRoom = RECEPTION_AREA;
+    bool hasKey = false;
+    bool gameRunning = true;
+
+    string command;
+
+    cout << "\n========================================" << endl;
+    cout << "       SWAVE AFTER-HOURS MYSTERY" << endl;
+    cout << "========================================" << endl;
+
+    cout << "\nYou are exploring the salon after closing." << endl;
+    cout << "An employee has something important to tell you." << endl;
+
+    employeeDialogue();
+
+    cout << "\nCOMMANDS:" << endl;
+    cout << "north, east, south, west" << endl;
+    cout << "talk, read, take, inventory, quit" << endl;
+
+    while (gameRunning) {
+        displayRoom(rooms, currentRoom);
+        displayExits(rooms, currentRoom);
+
+        cout << "\nWhat would you like to do? ";
+        cin >> command;
+
+        // Convert command to lowercase
+        for (int i = 0; i < static_cast<int>(command.length()); i++) {
+            if (command[i] >= 'A' && command[i] <= 'Z') {
+                command[i] = command[i] + ('a' - 'A');
+            }
+        }
+
+        if (command == "quit" || command == "q") {
+            cout << "\nYou leave the salon." << endl;
+            gameRunning = false;
+        }
+
+        else if (command == "inventory" || command == "i") {
+            displayInventory(hasKey);
+        }
+
+        else if (command == "talk") {
+            if (currentRoom == RECEPTION_AREA) {
+                employeeDialogue();
+            } else {
+                cout << "\nThere is no employee here to speak with." << endl;
+            }
+        }
+
+        else if (command == "read") {
+            if (currentRoom == COSMETOLOGY_AREA) {
+                readClue();
+            } else {
+                cout << "\nThere is nothing important to read here." << endl;
+            }
+        }
+
+        else if (command == "take") {
+            if (currentRoom == HAIR_DRYER_SECTION) {
+                collectKey(hasKey);
+            } else {
+                cout << "\nThere is nothing here to collect." << endl;
+            }
+        }
+
+        else {
+            int direction = getDirection(command);
+
+            if (direction == -1) {
+                cout << "\nUnknown command. Try a direction, "
+                     << "talk, read, take, inventory, or quit." << endl;
+            } else {
+                int nextRoom = rooms[currentRoom].connections[direction];
+
+                if (nextRoom == -1) {
+                    cout << "\nYou cannot go that way." << endl;
+                }
+
+                else if (nextRoom == FIRE_EXIT && !hasKey) {
+                    cout << "\nThe Fire Exit is locked!" << endl;
+                    cout << "You need to find the emergency exit key." << endl;
+                }
+
+                else {
+                    currentRoom = nextRoom;
+
+                    cout << "\nYou move to the "
+                         << rooms[currentRoom].roomName << "." << endl;
+
+                    if (currentRoom == FIRE_EXIT && hasKey) {
+                        cout << "\n========================================" << endl;
+                        cout << "             EXIT UNLOCKED!" << endl;
+                        cout << "========================================" << endl;
+                        cout << "\nYou found the key and unlocked the Fire Exit!" << endl;
+                        cout << "You successfully completed the SwaVe mystery!" << endl;
+                        cout << "\n             GAME COMPLETE" << endl;
+                        cout << "========================================" << endl;
+
+                        gameRunning = false;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// DISPLAY CURRENT ROOM
+void displayRoom(RoomInfo rooms[], int currentRoom) {
+    cout << "\n========================================" << endl;
+    cout << "CURRENT LOCATION: "
+         << rooms[currentRoom].roomName << endl;
+    cout << "========================================" << endl;
+
+    cout << rooms[currentRoom].description << endl;
+}
+
+// DISPLAY AVAILABLE EXITS
+void displayExits(RoomInfo rooms[], int currentRoom) {
+    string directionNames[NUM_DIRECTIONS] = {
+        "North", "East", "South", "West"
+    };
+
+    cout << "\nAvailable Exits:" << endl;
+
+    bool hasExit = false;
+
+    for (int i = 0; i < NUM_DIRECTIONS; i++) {
+        if (rooms[currentRoom].connections[i] != -1) {
+            cout << "- " << directionNames[i] << endl;
+            hasExit = true;
+        }
+    }
+
+    if (!hasExit) {
+        cout << "No available exits." << endl;
+    }
+}
+
+// EMPLOYEE DIALOGUE
+void employeeDialogue() {
+    cout << "\n--- EMPLOYEE DIALOGUE ---" << endl;
+
+    cout << "\"Hey! Before you leave, I need your help.\"" << endl;
+    cout << "\"The emergency exit key has gone missing.\"" << endl;
+    cout << "\"I remember seeing something unusual near "
+         << "the cosmetology area.\"" << endl;
+    cout << "\"Maybe you can find a clue before leaving.\"" << endl;
+}
+
+// READ THE CLUE
+void readClue() {
+    cout << "\n--- MYSTERY NOTE ---" << endl;
+
+    cout << "The note reads:" << endl;
+    cout << "\"The key is not far away. Look where the "
+         << "hair dryers stand.\"" << endl;
+
+    cout << "\nIt looks like the Hair Dryer Section "
+         << "might hold the answer." << endl;
+}
+
+// COLLECT THE KEY
+void collectKey(bool &hasKey) {
+    if (!hasKey) {
+        hasKey = true;
+
+        cout << "\nYou found the emergency exit key!" << endl;
+        cout << "The key has been added to your inventory." << endl;
+    } else {
+        cout << "\nYou already collected the key." << endl;
+    }
+}
+
+// DISPLAY INVENTORY
+void displayInventory(bool hasKey) {
+    cout << "\n--- INVENTORY ---" << endl;
+
+    if (hasKey) {
+        cout << "Emergency Exit Key" << endl;
+    } else {
+        cout << "Your inventory is empty." << endl;
+    }
+}
+
+// CONVERT COMMAND TO DIRECTION
+int getDirection(string command) {
+    if (command == "north" || command == "n") {
+        return NORTH;
+    }
+
+    if (command == "east" || command == "e") {
+        return EAST;
+    }
+
+    if (command == "south" || command == "s") {
+        return SOUTH;
+    }
+
+    if (command == "west" || command == "w") {
+        return WEST;
+    }
+
+    return -1;
 }
