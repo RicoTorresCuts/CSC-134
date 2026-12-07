@@ -3,12 +3,6 @@
  // Final Project - Stage 2: Customer Structure
  // CorreaTJ
 
-
-// CSC 134
-// SwaVe Hair Couture Lounge
-// Final Project - Stage 8: Input Validation and Refinement
-// Student: T.J. Correa
-
 #include <iostream>
 #include <string>
 #include <iomanip>
