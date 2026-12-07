@@ -22,11 +22,20 @@ struct Service {
     int duration;
 };
 
+// Stylist structure
+struct Stylist {
+    string stylistName;
+    string specialty;
+};
+
 // Function prototypes
 void registerCustomer(Customer &client);
 void displayServices(Service services[], int numberOfServices);
 void selectService(Service services[], int numberOfServices,
                    Service &selectedService);
+void displayStylists(Stylist stylists[], int numberOfStylists);
+void selectStylist(Stylist stylists[], int numberOfStylists,
+                   Stylist &assignedStylist);
 
 int main() {
     Customer client;
@@ -34,7 +43,6 @@ int main() {
     client.customerID = 1001;
     client.loyaltyPoints = 0;
 
-    // Array of services
     const int NUMBER_OF_SERVICES = 4;
 
     Service services[NUMBER_OF_SERVICES] = {
@@ -44,7 +52,17 @@ int main() {
         {"Deep Conditioning Treatment", 40.00, 30}
     };
 
+    const int NUMBER_OF_STYLISTS = 4;
+
+    Stylist stylists[NUMBER_OF_STYLISTS] = {
+        {"Rico Torres", "Creative Cuts and Fashion Styling"},
+        {"Jasmine Rivera", "Color Specialist"},
+        {"Marcus Bennett", "Barbering and Men's Grooming"},
+        {"Sofia Martinez", "Hair Treatments and Natural Hair Care"}
+    };
+
     Service selectedService;
+    Stylist assignedStylist;
 
     cout << fixed << setprecision(2);
 
@@ -55,28 +73,36 @@ int main() {
 
     cout << "\nWelcome to SwaVe Hair Couture Lounge!" << endl;
 
-    // Register customer
+    // Stage 1: Customer registration
     registerCustomer(client);
 
-    // Display service menu
+    // Stage 2: Service selection
     displayServices(services, NUMBER_OF_SERVICES);
-
-    // Let customer select a service
     selectService(services, NUMBER_OF_SERVICES, selectedService);
 
-    // Display appointment selection summary
+    // Stage 3: Stylist selection
+    displayStylists(stylists, NUMBER_OF_STYLISTS);
+    selectStylist(stylists, NUMBER_OF_STYLISTS, assignedStylist);
+
+    // Display appointment summary
     cout << "\n========================================" << endl;
-    cout << "          SERVICE SUMMARY" << endl;
+    cout << "          APPOINTMENT SUMMARY" << endl;
     cout << "========================================" << endl;
 
     cout << "Customer: " << client.name << endl;
     cout << "Customer ID: " << client.customerID << endl;
     cout << "Selected Service: " << selectedService.serviceName << endl;
-    cout << "Price: $" << selectedService.price << endl;
+    cout << "Service Price: $" << selectedService.price << endl;
     cout << "Estimated Duration: "
          << selectedService.duration << " minutes" << endl;
 
+    cout << "Assigned Stylist: "
+         << assignedStylist.stylistName << endl;
+    cout << "Stylist Specialty: "
+         << assignedStylist.specialty << endl;
+
     cout << "\nThank you for choosing SwaVe!" << endl;
+    cout << "We look forward to serving you." << endl;
     cout << "========================================" << endl;
 
     return 0;
@@ -123,4 +149,36 @@ void selectService(Service services[], int numberOfServices,
 
     cout << "\nYou selected: "
          << selectedService.serviceName << endl;
+}
+
+// Display available stylists
+void displayStylists(Stylist stylists[], int numberOfStylists) {
+    cout << "\n========================================" << endl;
+    cout << "             MEET OUR STYLISTS" << endl;
+    cout << "========================================" << endl;
+
+    for (int i = 0; i < numberOfStylists; i++) {
+        cout << i + 1 << ". " << stylists[i].stylistName
+             << " - " << stylists[i].specialty << endl;
+    }
+}
+
+// Allow customer to select a stylist
+void selectStylist(Stylist stylists[], int numberOfStylists,
+                   Stylist &assignedStylist) {
+    int choice;
+
+    cout << "\nSelect your stylist (1-" << numberOfStylists << "): ";
+    cin >> choice;
+
+    while (choice < 1 || choice > numberOfStylists) {
+        cout << "Invalid selection. Please choose 1-"
+             << numberOfStylists << ": ";
+        cin >> choice;
+    }
+
+    assignedStylist = stylists[choice - 1];
+
+    cout << "\nYou selected "
+         << assignedStylist.stylistName << "!" << endl;
 }
