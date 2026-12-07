@@ -28,6 +28,13 @@ struct Stylist {
     string specialty;
 };
 
+// Nested Appointment structure
+struct Appointment {
+    Customer client;
+    Service selectedService;
+    Stylist assignedStylist;
+};
+
 // Function prototypes
 void registerCustomer(Customer &client);
 void displayServices(Service services[], int numberOfServices);
@@ -36,6 +43,7 @@ void selectService(Service services[], int numberOfServices,
 void displayStylists(Stylist stylists[], int numberOfStylists);
 void selectStylist(Stylist stylists[], int numberOfStylists,
                    Stylist &assignedStylist);
+void displayAppointment(Appointment appointment);
 
 int main() {
     Customer client;
@@ -64,46 +72,36 @@ int main() {
     Service selectedService;
     Stylist assignedStylist;
 
+    // Create an appointment variable
+    Appointment appointment;
+
     cout << fixed << setprecision(2);
 
     cout << "========================================" << endl;
     cout << "       SWAVE HAIR COUTURE LOUNGE" << endl;
-    cout << "          CUSTOMER REGISTRATION" << endl;
+    cout << "          APPOINTMENT BOOKING" << endl;
     cout << "========================================" << endl;
 
     cout << "\nWelcome to SwaVe Hair Couture Lounge!" << endl;
 
-    // Stage 1: Customer registration
+    // Register customer
     registerCustomer(client);
 
-    // Stage 2: Service selection
+    // Select salon service
     displayServices(services, NUMBER_OF_SERVICES);
     selectService(services, NUMBER_OF_SERVICES, selectedService);
 
-    // Stage 3: Stylist selection
+    // Select stylist
     displayStylists(stylists, NUMBER_OF_STYLISTS);
     selectStylist(stylists, NUMBER_OF_STYLISTS, assignedStylist);
 
-    // Display appointment summary
-    cout << "\n========================================" << endl;
-    cout << "          APPOINTMENT SUMMARY" << endl;
-    cout << "========================================" << endl;
+    // Store all information inside the Appointment structure
+    appointment.client = client;
+    appointment.selectedService = selectedService;
+    appointment.assignedStylist = assignedStylist;
 
-    cout << "Customer: " << client.name << endl;
-    cout << "Customer ID: " << client.customerID << endl;
-    cout << "Selected Service: " << selectedService.serviceName << endl;
-    cout << "Service Price: $" << selectedService.price << endl;
-    cout << "Estimated Duration: "
-         << selectedService.duration << " minutes" << endl;
-
-    cout << "Assigned Stylist: "
-         << assignedStylist.stylistName << endl;
-    cout << "Stylist Specialty: "
-         << assignedStylist.specialty << endl;
-
-    cout << "\nThank you for choosing SwaVe!" << endl;
-    cout << "We look forward to serving you." << endl;
-    cout << "========================================" << endl;
+    // Display the completed appointment
+    displayAppointment(appointment);
 
     return 0;
 }
@@ -181,4 +179,39 @@ void selectStylist(Stylist stylists[], int numberOfStylists,
 
     cout << "\nYou selected "
          << assignedStylist.stylistName << "!" << endl;
+}
+
+// Display information stored in the nested Appointment structure
+void displayAppointment(Appointment appointment) {
+    cout << "\n========================================" << endl;
+    cout << "          APPOINTMENT CONFIRMATION" << endl;
+    cout << "========================================" << endl;
+
+    cout << "\nCUSTOMER INFORMATION" << endl;
+    cout << "Customer Name: "
+         << appointment.client.name << endl;
+    cout << "Customer ID: "
+         << appointment.client.customerID << endl;
+    cout << "Loyalty Points: "
+         << appointment.client.loyaltyPoints << endl;
+
+    cout << "\nSERVICE INFORMATION" << endl;
+    cout << "Service: "
+         << appointment.selectedService.serviceName << endl;
+    cout << "Price: $"
+         << appointment.selectedService.price << endl;
+    cout << "Duration: "
+         << appointment.selectedService.duration
+         << " minutes" << endl;
+
+    cout << "\nSTYLIST INFORMATION" << endl;
+    cout << "Stylist: "
+         << appointment.assignedStylist.stylistName << endl;
+    cout << "Specialty: "
+         << appointment.assignedStylist.specialty << endl;
+
+    cout << "\n========================================" << endl;
+    cout << "Your appointment has been created!" << endl;
+    cout << "Thank you for choosing SwaVe!" << endl;
+    cout << "========================================" << endl;
 }
