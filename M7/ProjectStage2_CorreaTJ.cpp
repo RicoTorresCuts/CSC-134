@@ -44,6 +44,7 @@ void displayStylists(Stylist stylists[], int numberOfStylists);
 void selectStylist(Stylist stylists[], int numberOfStylists,
                    Stylist &assignedStylist);
 void displayAppointment(Appointment appointment);
+void processCheckout(Appointment &appointment);
 
 int main() {
     Customer client;
@@ -69,10 +70,6 @@ int main() {
         {"Sofia Martinez", "Hair Treatments and Natural Hair Care"}
     };
 
-    Service selectedService;
-    Stylist assignedStylist;
-
-    // Create an appointment variable
     Appointment appointment;
 
     cout << fixed << setprecision(2);
@@ -84,24 +81,27 @@ int main() {
 
     cout << "\nWelcome to SwaVe Hair Couture Lounge!" << endl;
 
-    // Register customer
+    // Stage 1: Register customer
     registerCustomer(client);
 
-    // Select salon service
+    // Stage 2: Select service
     displayServices(services, NUMBER_OF_SERVICES);
-    selectService(services, NUMBER_OF_SERVICES, selectedService);
+    selectService(services, NUMBER_OF_SERVICES,
+                  appointment.selectedService);
 
-    // Select stylist
+    // Stage 3: Select stylist
     displayStylists(stylists, NUMBER_OF_STYLISTS);
-    selectStylist(stylists, NUMBER_OF_STYLISTS, assignedStylist);
+    selectStylist(stylists, NUMBER_OF_STYLISTS,
+                  appointment.assignedStylist);
 
-    // Store all information inside the Appointment structure
+    // Store customer information in the appointment
     appointment.client = client;
-    appointment.selectedService = selectedService;
-    appointment.assignedStylist = assignedStylist;
 
-    // Display the completed appointment
+    // Stage 4: Display appointment confirmation
     displayAppointment(appointment);
+
+    // Stage 5: Process checkout and print receipt
+    processCheckout(appointment);
 
     return 0;
 }
@@ -181,7 +181,7 @@ void selectStylist(Stylist stylists[], int numberOfStylists,
          << assignedStylist.stylistName << "!" << endl;
 }
 
-// Display information stored in the nested Appointment structure
+// Display appointment confirmation
 void displayAppointment(Appointment appointment) {
     cout << "\n========================================" << endl;
     cout << "          APPOINTMENT CONFIRMATION" << endl;
@@ -212,6 +212,53 @@ void displayAppointment(Appointment appointment) {
 
     cout << "\n========================================" << endl;
     cout << "Your appointment has been created!" << endl;
-    cout << "Thank you for choosing SwaVe!" << endl;
+    cout << "========================================" << endl;
+}
+
+// Process checkout and print customer receipt
+void processCheckout(Appointment &appointment) {
+    double total = appointment.selectedService.price;
+
+    // Earn 1 loyalty point for every dollar spent
+    int pointsEarned = static_cast<int>(total);
+
+    // Update customer loyalty points
+    appointment.client.loyaltyPoints += pointsEarned;
+
+    cout << "\n\n========================================" << endl;
+    cout << "          SWAVE CUSTOMER RECEIPT" << endl;
+    cout << "========================================" << endl;
+
+    cout << "\nCustomer: "
+         << appointment.client.name << endl;
+
+    cout << "Customer ID: "
+         << appointment.client.customerID << endl;
+
+    cout << "\nService: "
+         << appointment.selectedService.serviceName << endl;
+
+    cout << "Stylist: "
+         << appointment.assignedStylist.stylistName << endl;
+
+    cout << "\n----------------------------------------" << endl;
+
+    cout << "Service Total: $"
+         << total << endl;
+
+    cout << "Amount Due: $" << total << endl;
+
+    cout << "----------------------------------------" << endl;
+
+    cout << "\nLOYALTY REWARDS" << endl;
+    cout << "Points Earned: "
+         << pointsEarned << endl;
+
+    cout << "Total Loyalty Points: "
+         << appointment.client.loyaltyPoints << endl;
+
+    cout << "\n========================================" << endl;
+    cout << "       THANK YOU FOR VISITING SWAVE!" << endl;
+    cout << "       We appreciate your business." << endl;
     cout << "========================================" << endl;
 }
