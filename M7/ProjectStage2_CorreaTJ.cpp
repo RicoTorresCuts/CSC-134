@@ -3,6 +3,12 @@
  // Final Project - Stage 2: Customer Structure
  // CorreaTJ
 
+
+// CSC 134
+// SwaVe Hair Couture Lounge
+// Final Project - Stage 8: Input Validation and Refinement
+// Student: T.J. Correa
+
 #include <iostream>
 #include <string>
 #include <iomanip>
@@ -61,6 +67,9 @@ struct RoomInfo {
 };
 
 // FUNCTION PROTOTYPES
+int getIntegerChoice(int minimum, int maximum);
+char getYesNo(string prompt);
+
 void registerCustomer(Customer &client, int customerID);
 void displayServices(Service services[], int numberOfServices);
 void selectService(Service services[], int numberOfServices,
@@ -103,7 +112,7 @@ int main() {
     };
 
     int appointmentCount = 0;
-    char anotherCustomer = 'N';
+    char anotherCustomer = 'Y';
 
     cout << fixed << setprecision(2);
 
@@ -148,19 +157,12 @@ int main() {
         appointmentCount++;
 
         if (appointmentCount < MAX_APPOINTMENTS) {
-            cout << "\nRegister another customer? (Y/N): ";
-            cin >> anotherCustomer;
-
-            while (anotherCustomer != 'Y' && anotherCustomer != 'y' &&
-                   anotherCustomer != 'N' && anotherCustomer != 'n') {
-                cout << "Please enter Y or N: ";
-                cin >> anotherCustomer;
-            }
-
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            anotherCustomer = getYesNo(
+                "\nWould you like to register another customer? (Y/N): "
+            );
         }
 
-    } while ((anotherCustomer == 'Y' || anotherCustomer == 'y') &&
+    } while (anotherCustomer == 'Y' &&
              appointmentCount < MAX_APPOINTMENTS);
 
     // DAILY APPOINTMENT SUMMARY
@@ -185,12 +187,11 @@ int main() {
     }
 
     // OFFER SALON EXPLORATION
-    char exploreChoice;
+    char exploreChoice = getYesNo(
+        "\nWould you like to explore the salon? (Y/N): "
+    );
 
-    cout << "\nWould you like to explore the salon? (Y/N): ";
-    cin >> exploreChoice;
-
-    if (exploreChoice == 'Y' || exploreChoice == 'y') {
+    if (exploreChoice == 'Y') {
         exploreSalon();
     }
 
@@ -199,13 +200,62 @@ int main() {
     return 0;
 }
 
+// VALIDATE INTEGER MENU INPUT
+int getIntegerChoice(int minimum, int maximum) {
+    int choice;
+
+    while (true) {
+        cout << "Enter your choice (" << minimum
+             << "-" << maximum << "): ";
+
+        if (cin >> choice && choice >= minimum && choice <= maximum) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return choice;
+        }
+
+        cout << "Invalid entry. Please enter a number between "
+             << minimum << " and " << maximum << "." << endl;
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
+// VALIDATE YES OR NO INPUT
+char getYesNo(string prompt) {
+    char answer;
+
+    while (true) {
+        cout << prompt;
+        cin >> answer;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        if (answer == 'Y' || answer == 'y') {
+            return 'Y';
+        }
+
+        if (answer == 'N' || answer == 'n') {
+            return 'N';
+        }
+
+        cout << "Invalid response. Please enter Y or N." << endl;
+    }
+}
+
 // REGISTER CUSTOMER
 void registerCustomer(Customer &client, int customerID) {
     client.customerID = customerID;
     client.loyaltyPoints = 0;
 
-    cout << "\nEnter customer name: ";
-    getline(cin, client.name);
+    do {
+        cout << "\nEnter customer name: ";
+        getline(cin, client.name);
+
+        if (client.name.empty()) {
+            cout << "Customer name cannot be blank." << endl;
+        }
+
+    } while (client.name.empty());
 
     cout << "\nCustomer registered successfully!" << endl;
     cout << "Customer ID: " << client.customerID << endl;
@@ -226,16 +276,7 @@ void displayServices(Service services[], int numberOfServices) {
 // SELECT SERVICE
 void selectService(Service services[], int numberOfServices,
                    Service &selectedService) {
-    int choice;
-
-    cout << "\nSelect a service (1-" << numberOfServices << "): ";
-    cin >> choice;
-
-    while (choice < 1 || choice > numberOfServices) {
-        cout << "Invalid selection. Please choose 1-"
-             << numberOfServices << ": ";
-        cin >> choice;
-    }
+    int choice = getIntegerChoice(1, numberOfServices);
 
     selectedService = services[choice - 1];
 
@@ -256,16 +297,7 @@ void displayStylists(Stylist stylists[], int numberOfStylists) {
 // SELECT STYLIST
 void selectStylist(Stylist stylists[], int numberOfStylists,
                    Stylist &assignedStylist) {
-    int choice;
-
-    cout << "\nSelect your stylist (1-" << numberOfStylists << "): ";
-    cin >> choice;
-
-    while (choice < 1 || choice > numberOfStylists) {
-        cout << "Invalid selection. Please choose 1-"
-             << numberOfStylists << ": ";
-        cin >> choice;
-    }
+    int choice = getIntegerChoice(1, numberOfStylists);
 
     assignedStylist = stylists[choice - 1];
 
@@ -327,7 +359,6 @@ void processCheckout(Appointment &appointment) {
 
 // SALON EXPLORATION
 void exploreSalon() {
-    // Set up the seven salon rooms and their connections.
     RoomInfo rooms[NUM_ROOMS] = {
         {
             "Reception Area",
@@ -372,7 +403,6 @@ void exploreSalon() {
     int currentRoom = RECEPTION_AREA;
     bool hasKey = false;
     bool gameRunning = true;
-
     string command;
 
     cout << "\n========================================" << endl;
@@ -380,7 +410,6 @@ void exploreSalon() {
     cout << "========================================" << endl;
 
     cout << "\nYou are exploring the salon after closing." << endl;
-    cout << "An employee has something important to tell you." << endl;
 
     employeeDialogue();
 
